@@ -1,0 +1,50 @@
+{% load static %}
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Stock Overview{% endblock %} - UHL Blood Stocks Management Dashboard</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
+</head>
+<body>
+<a class="visually-hidden-focusable" href="#main">Skip to main content</a>
+{% if user.is_authenticated %}
+<header class="app-header">
+  <div class="container app-nav">
+    <a class="brand text-wrap" href="{% url 'stock:dashboard' %}">
+    UHL - Blood Stocks Management Dashboard
+    </a>
+        
+    <nav class="primary-nav" aria-label="Main navigation">
+      <a href="{% url 'stock:dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>Stock Summary</a>
+
+{% if perms.stock.add_stockentry and perms.stock.change_stockentry %}
+      <a href="{% url 'stock:entry' %}" class="{% if request.resolver_match.url_name == 'entry' %}active{% endif %}" {% if request.resolver_match.url_name == 'entry' %}aria-current="page"{% endif %}>Stock Data Entry</a>
+{% endif %}
+      
+      <a href="{% url 'stock:trends' %}" class="{% if request.resolver_match.url_name == 'trends' %}active{% endif %}" {% if request.resolver_match.url_name == 'trends' %}aria-current="page"{% endif %}>Stock Trends</a>
+    </nav>
+    <div class="account">
+      {% if user.is_staff %}
+          <a class="admin-link d-inline-flex align-items-center gap-2"
+            href="{% url 'admin:index' %}">
+              <i class="bi bi-person-circle fs-5" aria-hidden="true"></i>
+              Admin
+          </a>
+      {% endif %}
+      <span class="account-name">{{ user.get_username }}</span>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary" type="submit">Log out</button></form>
+    </div>
+  </div>
+</header>
+{% endif %}
+<main id="main" class="{% if user.is_authenticated %}container main-content{% endif %}">
+  {% if messages %}{% for message in messages %}<div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-{{ message.tags|default:'info' }}{% endif %}" role="status">{{ message }}</div>{% endfor %}{% endif %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

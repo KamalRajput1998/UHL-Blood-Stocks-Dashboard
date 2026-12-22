@@ -1,0 +1,34 @@
+{% if selection %}
+  <div class="snapshot-heading">
+    <h2>Data Snapshot · {{ selection.date|date:"d/m/Y" }} / {{ selection.shift }}</h2>
+    <span class="small text-secondary">{{ cards.0.reported }} of {{ cards.0.expected }} sites reported</span>
+  </div>
+  <div class="summary-grid">
+    {% for card in cards %}
+    <section class="panel stock-card {% if forloop.first %}stock-total{% endif %}">
+      <div class="card-heading">
+        <div><h3>{{ card.title }}</h3><div class="card-date">{{ selection.date|date:"d/m/Y" }} · {{ selection.shift }}</div></div>
+        {% if card.complete %}<span class="status-tag complete"><span></span> Complete</span>{% else %}<span class="status-tag incomplete"><span></span> {{ card.reported }}/{{ card.expected }} Reported</span>{% endif %}
+      </div>
+      {% if card.missing %}<div class="missing-note">Awaiting {{ card.missing|join:", " }}. Reported totals are incomplete.</div>{% endif %}
+      <div class="table-responsive">
+        <table class="table stock-table align-middle mb-0">
+          <thead><tr><th scope="col">Blood Group</th><th scope="col">B Neg</th><th scope="col">O Neg</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">Optimum blood stock level</th><td>{{ card.b_neg.optimum|default_if_none:"—" }}</td><td>{{ card.o_neg.optimum|default_if_none:"—" }}</td></tr>
+          <tr class="available-row"><th scope="row">Number of units available</th><td>{{ card.b_neg.available|default_if_none:"—" }}</td><td>{{ card.o_neg.available|default_if_none:"—" }}</td></tr>
+          <tr><th scope="row">% change from OSBOS baseline</th><td><span class="delta {{ card.b_neg.status }}">{{ card.b_neg.pct }}</span></td><td><span class="delta {{ card.o_neg.status }}">{{ card.o_neg.pct }}</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="outcome-row">
+        <div><span>Number of units saved</span><strong>{{ card.saved|default_if_none:"—" }}</strong></div>
+        <div><span>Number of units wasted</span><strong>{{ card.wasted|default_if_none:"—" }}</strong></div>
+      </div>
+    </section>
+    {% endfor %}
+  </div>
+  <p class="small text-secondary table-note">A dash indicates unavailable data. </p>
+{% else %}
+  <div class="alert alert-danger" role="alert">Choose a valid date and AM/PM value. {{ filters.errors }}</div>
+{% endif %}

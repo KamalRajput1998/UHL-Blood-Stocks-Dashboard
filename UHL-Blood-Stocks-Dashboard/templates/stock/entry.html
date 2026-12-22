@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Stock Data Entry{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><h1>Stock Data Entry</h1><p class="page-description">Record one set of stock figures for each site, date and AM/PM shift.</p></div>
+  <a href="{% url 'stock:dashboard' %}" class="btn btn-outline-secondary">View Stock Summary</a>
+</div>
+<div class="row g-4">
+  <div class="col-xl-8">
+    <section class="panel entry-panel">
+      <div class="section-heading"><h2>{% if loaded %}Edit stock record{% else %}Stock Record{% endif %}</h2>{% if loaded %}<span class="status-tag complete">Existing record loaded</span>{% endif %}</div>
+      <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="row g-3 mb-4">
+          {% for field in form %}{% if forloop.counter <= 3 %}<div class="col-md-4">{% include "stock/_field.html" %}</div>{% endif %}{% endfor %}
+        </div>
+        <div class="form-section">
+          <h3>Blood Stock Levels</h3>
+          <div class="row g-3">
+            {% for field in form %}{% if forloop.counter >= 4 and forloop.counter <= 9 %}<div class="col-sm-6 col-md-4">{% include "stock/_field.html" %}</div>{% endif %}{% endfor %}
+          </div>
+        </div>
+        <div class="form-section">
+          <h3>Units Saved and Wasted</h3>
+          <div class="row g-3">
+            {% for field in form %}{% if forloop.counter >= 10 %}<div class="col-sm-6">{% include "stock/_field.html" %}</div>{% endif %}{% endfor %}
+          </div>
+        </div>
+        <div class="entry-actions"><button name="action" value="insert" type="submit" class="btn btn-primary">Insert record</button><button name="action" value="update" type="submit" class="btn btn-outline-primary">Update record</button><a href="{% url 'stock:entry' %}" class="btn btn-link text-secondary">Clear form</a></div>
+        <p class="small text-secondary mb-0">Insert creates a new record. Update replaces the figures for the matching date, AM/PM and site. To edit an older record, use the search function or choose it from Recent Stock Entries.</p>
+      </form>
+    </section>
+  </div>
+  <aside class="col-xl-4">
+    <section class="panel side-panel mb-4">
+      <h2>Load Existing Record</h2>
+      <p class="small text-secondary">Choose the record to edit.</p>
+      <form method="get" action="{% url 'stock:entry' %}">
+        <label class="form-label" for="lookup-date">Date</label><input class="form-control mb-3" type="date" id="lookup-date" name="date" required>
+        <label class="form-label" for="lookup-shift">AM/PM</label><select class="form-select mb-3" id="lookup-shift" name="shift" required><option value="AM">AM</option><option value="PM">PM</option></select>
+        <label class="form-label" for="lookup-site">Site</label><select class="form-select mb-3" id="lookup-site" name="site" required><option value="GH">GH</option><option value="LGH">LGH</option><option value="LRI">LRI</option></select>
+        <button type="submit" class="btn btn-secondary w-100">Load record</button>
+      </form>
+    </section>
+    <section class="panel side-panel">
+      <h2>Recent Stock Entries</h2>
+      {% if recent %}
+        <ul class="recent-list">{% for item in recent %}<li><a href="{% url 'stock:entry' %}?date={{ item.date|date:'Y-m-d' }}&amp;shift={{ item.shift }}&amp;site={{ item.site }}"><span><strong>{{ item.site }} · {{ item.shift }}</strong><small>{{ item.date|date:"d/m/Y" }}</small></span><span class="recent-link">Edit →</span></a></li>{% endfor %}</ul>
+      {% else %}<p class="text-secondary small mb-0">No stock entries yet.</p>{% endif %}
+    </section>
+  </aside>
+</div>
+{% endblock %}

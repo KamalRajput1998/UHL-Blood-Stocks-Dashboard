@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Stock Summary{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><h1>Daily Stock Summary</h1><p class="page-description">Review O Neg and B Neg stock levels against OSBOS baselines.</p></div>
+
+{% if perms.stock.add_stockentry and perms.stock.change_stockentry %}
+  <a href="{% url 'stock:entry' %}" class="btn btn-primary">+ New Stock Entry</a>
+{% endif %}
+
+</div>
+<section class="panel filter-panel mb-4">
+  <form id="snapshot-filters" class="filter-form" method="get" action="{% url 'stock:dashboard' %}" hx-get="{% url 'stock:dashboard' %}" hx-target="#summary" hx-sync="#summary:replace" hx-trigger="submit, change" hx-indicator="#refresh-status">
+    {% for field in filters %}<div><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>{% endfor %}
+    <button class="btn btn-secondary" type="submit">View Snapshot</button>
+    <span id="refresh-status" class="htmx-indicator small text-secondary" role="status">Refreshing…</span>
+  </form>
+  <div class="small text-secondary refresh-caption"><span class="live-dot" aria-hidden="true"></span> Auto-refresh every 30 seconds</div>
+</section>
+<div id="summary" hx-get="{% url 'stock:dashboard' %}" hx-trigger="every 30s" hx-include="#snapshot-filters" hx-target="this" hx-sync="this:drop" hx-swap="innerHTML" hx-indicator="#refresh-status">
+  {% include "stock/_summary.html" %}
+</div>
+{% endblock %}
